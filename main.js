@@ -1,12 +1,7 @@
 {
   const $ = id => document.getElementById(id);
-
-  // 先頭の写真を過ぎたら、上のメニューを白地にする
-  const bar = document.querySelector(".top"), hero = document.querySelector(".hero");
-  const onScroll = () => bar.classList.toggle("solid", scrollY > hero.offsetHeight - 64);
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  onScroll();
+  const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+  const from = a => a.s + (a.p ? `（有料 ${a.p}円）` : "");
 
   // 投稿済みのリール。増やすときは img/ に表紙を置いて、ここに1行足す（新しいものが上。最後はInstagramのURLの英数字）
   const REELS = [
@@ -14,6 +9,7 @@
     ["reel04.jpg", "骨折に痛み止めはNGなのか？", "DhNU13moEcc"],
     ["reel01.jpg", "試合後のお酒、回復をどこまでじゃまする？", "DhC6ec8IGAd"],
   ];
+
   // フィード投稿。増やすときは img/ig_<英数字>.jpg を置いて、ここに1行足す（新しいものが上）
   const POSTS = [
     ["DhPytFglUI3", "アイスバスは何℃・何分が最適？"],
@@ -27,27 +23,20 @@
     ["DgHsMfHKLJ3", "「ケガしたら、まず冷やす」は本当に正しい？"],
     ["Df9ZBB8tSZP", "ハムストリングス肉離れは「体が硬い」から？"],
   ];
-  const card = (list, href, src, title, w, h) => {
-    const li = document.createElement("li"), a = document.createElement("a"), img = new Image(w, h);
-    img.loading = "lazy"; img.alt = title; img.src = src; a.href = href;
-    a.append(img); li.append(a); $(list).append(li);
+
+  // note、リール、フィード投稿を混ぜて、大きさの違う写真のように並べる。
+  // 置き場所は n=note5枚、r=リール3枚、p=フィード10枚。新しいものから順に入り、あふれた古いものは出ない。
+  const works = {
+    n: ARTICLES.filter(a => a.img).map(a => [a.t, a.u, a.img, 1200, 630]), // 画像は update.py が保存する
+    r: REELS.map(([file, title, id]) => [title, `https://www.instagram.com/reel/${id}/`, "img/" + file, 540, 730]),
+    p: POSTS.map(([id, title]) => [title, `https://www.instagram.com/p/${id}/`, `img/ig_${id}.jpg`, 640, 800]),
   };
-  for (const [file, title, id] of REELS) card("reel-list", `https://www.instagram.com/reel/${id}/`, "img/" + file, title, 540, 730);
-  for (const [id, title] of POSTS) card("post-list", `https://www.instagram.com/p/${id}/`, `img/ig_${id}.jpg`, title, 640, 800);
-
-  const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
-  const from = a => a.s + (a.p ? `（有料 ${a.p}円）` : "");
-
-  // 最新のnote（画像は update.py が保存する）
-  for (const a of ARTICLES.filter(a => a.img)) {
-    const link = el("a"), fig = el("figure"), img = new Image(1200, 630), text = el("div");
-    // 「題名 ―副題―」の形なら、題名と副題に分ける
-    const m = a.t.match(/^(.+?[？?])\s*[―\-－](.+?)[―\-－]?$/);
-    link.href = a.u; img.src = a.img; img.alt = ""; img.loading = "lazy";
-    fig.append(img); text.append(el("b", m ? m[1] : a.t));
-    if (m && !$("latest").children.length) text.append(el("em", m[2]));
-    text.append(el("small", a.d.replaceAll("-", ".") + (a.p ? `　有料 ${a.p}円` : "")));
-    link.append(fig, text); $("latest").append(link);
+  for (const slot of "n1 r1 p1 p2 p3 n2 r2 p4 n3 r3 p5 p6 p7 n4 p8 p9 n5 p10".split(" ")) {
+    const work = works[slot[0]][slot.slice(1) - 1];
+    if (!work) continue;
+    const [title, url, src, w, h] = work, li = el("li"), link = el("a"), img = new Image(w, h);
+    img.loading = "lazy"; img.alt = title; img.src = src; link.href = url; li.className = slot;
+    link.append(img); li.append(link); $("wall").append(li);
   }
 
   // 記事一覧
