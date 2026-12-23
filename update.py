@@ -85,7 +85,7 @@ def main():
         sys.exit(f"取得できた件数が合いません note {len(n)}/{nt} ブログ {len(w)}/{wt}。更新を中止しました。")
     items = sorted(n + w, key=lambda x: x["d"], reverse=True)
     rows = ",\n".join(json.dumps(x, ensure_ascii=False) for x in items)
-    (HERE / "articles.js").write_text(f"const ARTICLES = [\n{rows}\n];\n", encoding="utf-8")
+    (HERE / "articles.js").write_text(f"const ARTICLES = [\n{rows}\n];\n", encoding="utf-8", newline="\n")
     print(f"更新しました: note {nt}本 / ブログ {wt}本")
 
 if __name__ == "__main__":
