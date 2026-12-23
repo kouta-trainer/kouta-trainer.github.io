@@ -54,6 +54,7 @@ h3{font-size:15px;font-weight:600;margin-bottom:18px}
 .quals{grid-column:9/-1}
 .career li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:0 20px;align-items:baseline;padding:13px 0;border-top:1px solid var(--rule)}
 .career time{font:400 16px/1.7 var(--en),var(--jp);color:var(--soft)}
+.career small{display:inline-block;margin-left:14px;font-size:14px;font-weight:400;color:var(--soft)}
 .career b,.quals b{font-weight:500;font-size:17px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 .quals li{padding:13px 0;border-top:1px solid var(--rule)}
 .quals b{display:block}
@@ -72,10 +73,15 @@ h3{font-size:15px;font-weight:600;margin-bottom:18px}
 #latest small{display:block;margin-top:8px;font-size:14px;color:var(--night-soft)}
 
 .reels{max-width:none;background:var(--tint);padding-inline:max(var(--gut),calc((100% - 1440px)/2 + var(--gut)));display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px 24px;padding-block:var(--gap);align-items:end}
-.reels>div{grid-column:1/6}
+.reels>div{grid-column:1/5}
 .reels p{max-width:24em;margin:28px 0 20px}
-#reel-list{grid-column:7/-1;display:grid;grid-template-columns:1fr 1fr;gap:24px}
-#reel-list img{display:block;width:100%;height:auto}
+#reel-list{grid-column:5/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#reel-list img,#post-list img{display:block;width:100%;height:auto;transition:opacity .25s}
+#reel-list a,#post-list a{display:block}
+@media(hover:hover){#reel-list a:hover img,#post-list a:hover img{opacity:.8}}
+
+.posts{padding-top:var(--gap)}
+#post-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:clamp(36px,5vw,72px) 0 28px}
 
 .channels{padding-block:var(--gap)}
 .channels ul{margin-top:clamp(36px,5vw,72px);border-bottom:1px solid var(--rule)}
@@ -144,6 +150,10 @@ footer p:first-child{flex:none;font-weight:500}
   .career b{font-size:16px}.career time{font-size:15px}
   #latest{gap:32px 14px}
   #latest b{font-size:15px;line-height:1.65}
-  #reel-list{gap:12px}
+  /* 横に指で送れるようにして、次の1枚を少し見せる */
+  #reel-list{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut);scrollbar-width:none}
+  #reel-list li{flex:0 0 60%;scroll-snap-align:start}
+  #post-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .career small{display:block;margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

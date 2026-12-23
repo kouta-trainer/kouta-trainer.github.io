@@ -8,16 +8,32 @@
   addEventListener("resize", onScroll);
   onScroll();
 
-  // 投稿済みのリール。増やすときは img/ に表紙を置いて、ここに1行足す（新しいものが上）
+  // 投稿済みのリール。増やすときは img/ に表紙を置いて、ここに1行足す（新しいものが上。最後はInstagramのURLの英数字）
   const REELS = [
-    ["reel04.jpg", "骨折に痛み止めはNGなのか？"],
-    ["reel01.jpg", "試合後のお酒、回復をどこまでじゃまする？"],
+    ["reel06.jpg", "「ケガしたら、まず冷やす」は本当に正しい？", "DhSbQygoriw"],
+    ["reel04.jpg", "骨折に痛み止めはNGなのか？", "DhNU13moEcc"],
+    ["reel01.jpg", "試合後のお酒、回復をどこまでじゃまする？", "DhC6ec8IGAd"],
   ];
-  for (const [file, title] of REELS) {
-    const li = document.createElement("li"), img = new Image(540, 730);
-    img.alt = title; img.src = "img/" + file;
-    li.append(img); $("reel-list").append(li);
-  }
+  // フィード投稿。増やすときは img/ig_<英数字>.jpg を置いて、ここに1行足す（新しいものが上）
+  const POSTS = [
+    ["DhPytFglUI3", "アイスバスは何℃・何分が最適？"],
+    ["DhG9J99ttAu", "内転筋を鍛えれば鼠径部痛は防げる？"],
+    ["Dg9w4GBhkQY", "膝が内に入る人は、ACLを切るのか？"],
+    ["DgzdtGwpbhl", "ストレッチで、筋肉は伸びるのか？"],
+    ["DgrwAHpBi3d", "ケガした側は、反対側で守れる？"],
+    ["DghcJIhtS7w", "マッサージは回復を早める？"],
+    ["DgZtx9sHoPw", "痛みが出たら運動は中止すべき？"],
+    ["DgPakfRFDzB", "睡眠不足は本当にケガを増やすのか？"],
+    ["DgHsMfHKLJ3", "「ケガしたら、まず冷やす」は本当に正しい？"],
+    ["Df9ZBB8tSZP", "ハムストリングス肉離れは「体が硬い」から？"],
+  ];
+  const card = (list, href, src, title, w, h) => {
+    const li = document.createElement("li"), a = document.createElement("a"), img = new Image(w, h);
+    img.loading = "lazy"; img.alt = title; img.src = src; a.href = href;
+    a.append(img); li.append(a); $(list).append(li);
+  };
+  for (const [file, title, id] of REELS) card("reel-list", `https://www.instagram.com/reel/${id}/`, "img/" + file, title, 540, 730);
+  for (const [id, title] of POSTS) card("post-list", `https://www.instagram.com/p/${id}/`, `img/ig_${id}.jpg`, title, 640, 800);
 
   const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
   const from = a => a.s + (a.p ? `（有料 ${a.p}円）` : "");
