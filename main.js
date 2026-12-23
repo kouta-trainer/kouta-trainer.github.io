@@ -24,19 +24,24 @@
     ["Df9ZBB8tSZP", "ハムストリングス肉離れは「体が硬い」から？"],
   ];
 
-  // note、リール、フィード投稿を混ぜて、大きさの違う写真のように並べる。
-  // 置き場所は n=note5枚、r=リール3枚、p=フィード10枚。新しいものから順に入り、あふれた古いものは出ない。
-  const works = {
-    n: ARTICLES.filter(a => a.img).map(a => [a.t, a.u, a.img, 1200, 630]), // 画像は update.py が保存する
-    r: REELS.map(([file, title, id]) => [title, `https://www.instagram.com/reel/${id}/`, "img/" + file, 540, 730]),
-    p: POSTS.map(([id, title]) => [title, `https://www.instagram.com/p/${id}/`, `img/ig_${id}.jpg`, 640, 800]),
+  const card = (list, href, src, title, w, h) => {
+    const li = el("li"), link = el("a"), img = new Image(w, h);
+    img.loading = "lazy"; img.alt = title; img.src = src; link.href = href;
+    link.append(img); li.append(link); $(list).append(li);
   };
-  for (const slot of "n1 r1 p1 p2 p3 n2 r2 p4 n3 r3 p5 p6 p7 n4 p8 p9 n5 p10".split(" ")) {
-    const work = works[slot[0]][slot.slice(1) - 1];
-    if (!work) continue;
-    const [title, url, src, w, h] = work, li = el("li"), link = el("a"), img = new Image(w, h);
-    img.loading = "lazy"; img.alt = title; img.src = src; link.href = url; li.className = slot;
-    link.append(img); li.append(link); $("wall").append(li);
+  for (const [file, title, id] of REELS) card("reel-list", `https://www.instagram.com/reel/${id}/`, "img/" + file, title, 540, 730);
+  for (const [id, title] of POSTS) card("post-list", `https://www.instagram.com/p/${id}/`, `img/ig_${id}.jpg`, title, 640, 800);
+
+  // 最新のnote（画像は update.py が保存する）。先頭の1本だけ大きく見せる
+  for (const a of ARTICLES.filter(a => a.img)) {
+    const link = el("a"), img = new Image(1200, 630), text = el("div");
+    // 「題名 ―副題―」の形なら、題名と副題に分ける
+    const m = a.t.match(/^(.+?[？?])\s*[―\-－](.+?)[―\-－]?$/);
+    link.href = a.u; img.src = a.img; img.alt = ""; img.loading = "lazy";
+    text.append(el("b", m ? m[1] : a.t));
+    if (m && !$("latest").children.length) text.append(el("em", m[2]));
+    text.append(el("small", a.d.replaceAll("-", ".") + (a.p ? `　有料 ${a.p}円` : "")));
+    link.append(img, text); $("latest").append(link);
   }
 
   // 記事一覧
