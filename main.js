@@ -10,7 +10,7 @@
     ["reel01.jpg", "試合後のお酒、回復をどこまでじゃまする？", "DhC6ec8IGAd"],
   ];
 
-  // フィード投稿。増やすときは img/ig_<英数字>.jpg を置いて、ここに1行足す（新しいものが上）
+  // フィード投稿。増やすときは img/ig_<英数字>.jpg を置いて、ここに1行足す（新しいものが上。HPには上から6件が出る）
   const POSTS = [
     ["DhPytFglUI3", "アイスバスは何℃・何分が最適？"],
     ["DhG9J99ttAu", "内転筋を鍛えれば鼠径部痛は防げる？"],
@@ -30,7 +30,7 @@
     link.append(img); li.append(link); $(list).append(li);
   };
   for (const [file, title, id] of REELS) card("reel-list", `https://www.instagram.com/reel/${id}/`, "img/" + file, title, 540, 730);
-  for (const [id, title] of POSTS) card("post-list", `https://www.instagram.com/p/${id}/`, `img/ig_${id}.jpg`, title, 640, 800);
+  for (const [id, title] of POSTS.slice(0, 6)) card("post-list", `https://www.instagram.com/p/${id}/`, `img/ig_${id}.jpg`, title, 640, 800);
 
   // 最新のnote（画像は update.py が保存する）。先頭の1本だけ大きく見せる
   for (const a of ARTICLES.filter(a => a.img)) {
