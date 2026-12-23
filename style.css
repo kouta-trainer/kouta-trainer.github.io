@@ -107,15 +107,15 @@ h3{font-size:15px;font-weight:600;margin-bottom:18px}
 .more{margin-top:36px;text-align:center}
 #empty{padding:24px 0}
 
-.contact{background:var(--accent)}
-.contact h2 span[lang]{color:var(--ink)}
+.contact{background:var(--ink);color:#fff}
+.contact h2 span[lang]{color:var(--accent)}
 .contact>div{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:36px 24px;padding-block:var(--gap)}
 .contact h2{grid-column:1/7}
 .contact>div>div{grid-column:7/-1;align-self:end}
 .contact p{max-width:34em}
 .links{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:24px}
-footer{display:flex;justify-content:space-between;gap:10px 48px;padding-block:28px 36px;font-size:14px}
-footer p:first-child{flex:none;font-weight:500}
+footer{display:flex;justify-content:space-between;gap:10px 48px;padding-block:28px 36px;font-size:14px;color:var(--night-soft)}
+footer p:first-child{flex:none;color:#fff;font-weight:500}
 
 /* 最初の1回だけ、写真が浮かび上がる */
 @media(prefers-reduced-motion:no-preference){
