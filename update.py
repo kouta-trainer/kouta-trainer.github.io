@@ -1,7 +1,7 @@
 """noteとブログの全記事を取り込み直して articles.js を作る。
 使い方:  python HP/update.py   （新しい記事を出したら実行）
 """
-import html, json, re, sys, urllib.parse, urllib.request
+import html, json, re, sys, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -64,9 +64,21 @@ def blog():
         out.append(dict(s="ブログ", d=c["date"][:10], t=t, u=c["link"], p=0, c=theme(t, "健康の知識")))
     return out, total
 
+def blog_or_saved():
+    """ブログのサーバーに断られたとき（GitHubからは403になる）は、前回の一覧をそのまま使う。"""
+    try:
+        return blog()
+    except urllib.error.HTTPError as e:
+        if e.code != 403:
+            raise
+        text = (HERE / "articles.js").read_text(encoding="utf-8")
+        saved = [x for x in json.loads(text[text.index("["):text.rindex("]") + 1]) if x["s"] == "ブログ"]
+        print(f"ブログは取得を断られたため、前回の{len(saved)}本をそのまま使います。")
+        return saved, len(saved)
+
 def main():
     with ThreadPoolExecutor(2) as ex:
-        a, b = ex.submit(notes), ex.submit(blog)
+        a, b = ex.submit(notes), ex.submit(blog_or_saved)
         (n, nt), (w, wt) = a.result(), b.result()
     # 取りこぼしがあるときは古いファイルを残す
     if len({x["u"] for x in n}) != nt or len({x["u"] for x in w}) != wt:
